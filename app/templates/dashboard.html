@@ -1,9 +1,78 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
+{% from "_macros.html" import stat_card %}
 {% block title %}Dashboard · GreenCampus Cloud{% endblock %}
+
 {% block content %}
-<h1 class="h4">Welcome, {{ current_user.name }}</h1>
-<p class="text-muted">
-  Signed in as {{ current_user.email }} ({{ "Administrator" if current_user.is_admin else "Campus User" }}).
+<h1 class="h4 mb-1">Energy Dashboard</h1>
+<p class="text-muted small mb-4">
+  Figures are estimates based on manually entered electricity readings.
 </p>
-<p>The energy dashboard is built in Milestone 4.</p>
+
+<div class="row g-3 mb-4">
+  {{ stat_card("bi-lightning-charge-fill", "Total consumption", (summary.total_kwh|kwh) ~ " kWh") }}
+  {{ stat_card("bi-currency-rupee", "Estimated electricity cost", summary.total_cost|inr) }}
+  {{ stat_card("bi-calendar-month", "Consumption this month", (summary.month_kwh|kwh) ~ " kWh", summary.month_label) }}
+  {{ stat_card("bi-buildings", "Registered buildings", summary.building_count) }}
+  {{ stat_card("bi-journal-text", "Consumption records", summary.record_count) }}
+  {{ stat_card("bi-graph-up-arrow", "Highest-consuming building",
+               summary.top_building or "No data yet",
+               ((summary.top_building_kwh|kwh) ~ " kWh total") if summary.top_building else "") }}
+</div>
+
+{% if summary.record_count == 0 %}
+  <div class="alert alert-info">No consumption records yet. Charts and statistics will appear once readings are added.</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-xl-7">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Daily consumption (last 30 days)</h2>
+      <div class="chart-box"><canvas id="dailyChart" role="img" aria-label="Line chart of daily electricity consumption in kWh"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Monthly consumption (last 6 months)</h2>
+      <div class="chart-box"><canvas id="monthlyChart" role="img" aria-label="Bar chart of monthly electricity consumption in kWh"></canvas></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-xl-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Building-wise consumption (all time)</h2>
+      <div class="chart-box"><canvas id="buildingChart" role="img" aria-label="Bar chart comparing total consumption of each building in kWh"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-7">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Recent consumption records</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Date</th><th>Building</th><th class="text-end">kWh</th><th class="text-end">Est. cost</th></tr></thead>
+          <tbody>
+          {% for r in recent %}
+            <tr>
+              <td>{{ r.reading_date.strftime("%d %b %Y") }}</td>
+              <td>{{ r.building.name }}</td>
+              <td class="text-end">{{ r.consumption_kwh|kwh }}</td>
+              <td class="text-end">{{ r.estimated_cost|inr }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<script id="chart-data" type="application/json">{{ chart_data|tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if summary.record_count > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}Profile · GreenCampus Cloud{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">My profile</h1>
+<div class="card shadow-sm" style="max-width: 520px;">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ current_user.name }}</dd>
+      <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ current_user.email }}</dd>
+      <dt class="col-sm-4">Role</dt><dd class="col-sm-8">{{ "Administrator" if current_user.is_admin else "Campus User" }}</dd>
+      <dt class="col-sm-4">Member since</dt><dd class="col-sm-8">{{ current_user.created_at.strftime("%d %b %Y") }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

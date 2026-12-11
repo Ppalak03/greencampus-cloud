@@ -38,15 +38,14 @@ def test_cannot_register_as_admin(client):
 def test_correct_login_works(client):
     register(client)
     response = login(client)
-    assert b"Welcome, Asha" in response.data
-
+    assert b"Energy Dashboard" in response.data
+    assert b"Asha" in response.data  # name shown in the sidebar
 
 def test_incorrect_login_rejected(client):
     register(client)
     response = login(client, password="WrongPass1")
     assert b"Invalid email or password" in response.data
-    assert b"Welcome" not in response.data
-
+    assert b"Energy Dashboard" not in response.data
 
 def test_logout_works(client):
     register(client)

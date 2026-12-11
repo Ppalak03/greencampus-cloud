@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="gc-backdrop" id="gc-backdrop"></div>
+
+<aside class="gc-sidebar" id="gc-sidebar" aria-label="Sidebar">
+  <div class="gc-brand"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> GreenCampus Cloud</div>
+
+  <nav class="nav flex-column px-2" aria-label="Main navigation">
+    {# Later milestones add: Buildings, Energy records, Analytics, Recommendations #}
+    <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
+       href="{{ url_for('dashboard.index') }}">
+      <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard</a>
+    <a class="nav-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}"
+       href="{{ url_for('dashboard.profile') }}">
+      <i class="bi bi-person-circle" aria-hidden="true"></i> Profile</a>
+  </nav>
+
+  <div class="gc-user mt-auto p-3">
+    <div class="fw-semibold">{{ current_user.name }}</div>
+    <div class="small opacity-75 mb-2">{{ "Administrator" if current_user.is_admin else "Campus User" }}</div>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-light btn-sm w-100">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="gc-main">
+  <header class="gc-topbar">
+    <button type="button" class="btn btn-outline-light btn-sm" id="gc-sidebar-toggle"
+            aria-controls="gc-sidebar" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list" aria-hidden="true"></i></button>
+    <span class="fw-semibold">GreenCampus Cloud</span>
+  </header>
+  <main class="p-3 p-lg-4">
+    {% include "_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

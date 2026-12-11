@@ -1,6 +1,8 @@
 from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
+from app.services import stats
+
 bp = Blueprint("dashboard", __name__)
 
 
@@ -14,4 +16,21 @@ def home():
 @bp.route("/dashboard")
 @login_required
 def index():
-    return render_template("dashboard.html")
+    summary = stats.get_summary()
+    chart_data = {
+        "daily": stats.daily_series(30),
+        "monthly": stats.monthly_series(6),
+        "buildings": stats.building_series(),
+    }
+    return render_template(
+        "dashboard.html",
+        summary=summary,
+        chart_data=chart_data,
+        recent=stats.recent_records(8),
+    )
+
+
+@bp.route("/profile")
+@login_required
+def profile():
+    return render_template("profile.html")

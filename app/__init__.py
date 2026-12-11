@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from config import Config
 from app.extensions import csrf, db, login_manager, migrate
+from app.utils import format_inr, format_kwh
 
 
 def create_app(config_class=Config):
@@ -21,6 +22,9 @@ def create_app(config_class=Config):
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Please log in to view that page."
     login_manager.login_message_category = "warning"
+
+    app.jinja_env.filters["inr"] = format_inr
+    app.jinja_env.filters["kwh"] = format_kwh
 
     from app import models  # noqa: F401  (registers the tables)
     from app.routes import auth, dashboard
