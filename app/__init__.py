@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from sqlalchemy import text
 
 from config import Config
@@ -18,9 +18,15 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
     csrf.init_app(app)
     login_manager.init_app(app)
-    login_manager.login_view = "auth.login"  # this page is built in Milestone 3
+    login_manager.login_view = "auth.login"
+    login_manager.login_message = "Please log in to view that page."
+    login_manager.login_message_category = "warning"
 
     from app import models  # noqa: F401  (registers the tables)
+    from app.routes import auth, dashboard
+
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(dashboard.bp)
 
     @app.route("/health")
     def health():
@@ -33,5 +39,22 @@ def create_app(config_class=Config):
             return jsonify(database="connected")
         except Exception:
             return jsonify(database="unavailable"), 503
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return render_template(
+            "error.html", code=403, message="You do not have permission to view this page."
+        ), 403
+
+    @app.errorhandler(404)
+    def not_found(e):
+        return render_template("error.html", code=404, message="Page not found."), 404
+
+    @app.errorhandler(500)
+    def server_error(e):
+        db.session.rollback()
+        return render_template(
+            "error.html", code=500, message="Something went wrong on our side."
+        ), 500
 
     return app

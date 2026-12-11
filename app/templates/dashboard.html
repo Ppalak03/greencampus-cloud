@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · GreenCampus Cloud{% endblock %}
+{% block content %}
+<h1 class="h4">Welcome, {{ current_user.name }}</h1>
+<p class="text-muted">
+  Signed in as {{ current_user.email }} ({{ "Administrator" if current_user.is_admin else "Campus User" }}).
+</p>
+<p>The energy dashboard is built in Milestone 4.</p>
+{% endblock %}

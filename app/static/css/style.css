@@ -1,0 +1,10 @@
+:root {
+  --gc-green: #2e7d32;
+  --gc-dark: #1b5e20;
+  --gc-bg: #f4f7f4;
+}
+body { background: var(--gc-bg); }
+.gc-navbar { background: var(--gc-dark); }
+.btn-gc { background: var(--gc-green); border-color: var(--gc-green); color: #fff; }
+.btn-gc:hover { background: var(--gc-dark); border-color: var(--gc-dark); color: #fff; }
+.auth-card { max-width: 440px; margin: 2rem auto; }

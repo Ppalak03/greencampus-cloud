@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}Register · GreenCampus Cloud{% endblock %}
+{% block content %}
+<div class="card auth-card shadow-sm">
+  <div class="card-body p-4">
+    <h1 class="h4 mb-3">Create an account</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name) }}
+      {{ render_field(form.email) }}
+      {{ render_field(form.password) }}
+      {{ render_field(form.confirm_password) }}
+      <button type="submit" class="btn btn-gc w-100">Create account</button>
+    </form>
+    <p class="mt-3 mb-0 small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
