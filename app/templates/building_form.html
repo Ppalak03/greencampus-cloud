@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}{{ title }} · GreenCampus Cloud{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ title }}</h1>
+<div class="card shadow-sm" style="max-width: 640px;"><div class="card-body p-4">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name) }}
+    {{ render_field(form.building_type) }}
+    {{ render_field(form.location) }}
+    {{ render_field(form.description) }}
+    {{ render_field(form.status) }}
+    {{ render_field(form.monthly_threshold_kwh) }}
+    <div class="form-text mb-3">The threshold is used by the recommendation rules later. Leave it blank if not set.</div>
+    <button type="submit" class="btn btn-gc">Save building</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('buildings.list_buildings') }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

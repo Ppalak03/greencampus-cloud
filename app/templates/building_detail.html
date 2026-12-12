@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import stat_card %}
+{% block title %}{{ building.name }} · GreenCampus Cloud{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="small" href="{{ url_for('buildings.list_buildings') }}">&larr; All buildings</a>
+    <h1 class="h4 mb-0 mt-1">{{ building.name }}
+      <span class="badge {{ 'text-bg-success' if building.status == 'active' else 'text-bg-secondary' }} align-middle fs-6">
+        {{ building.status|capitalize }}</span>
+    </h1>
+  </div>
+  {% if current_user.is_admin %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{{ url_for('buildings.edit', building_id=building.id) }}">Edit</a>
+    {% if record_count == 0 %}
+    <form method="post" action="{{ url_for('buildings.delete', building_id=building.id) }}"
+          onsubmit="return confirm('Delete this building permanently?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-danger">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% if current_user.is_admin and record_count > 0 %}
+  <div class="alert alert-secondary small">
+    This building has {{ record_count }} consumption record(s), so it cannot be deleted.
+    To stop using it, set its status to Inactive.
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {{ stat_card("bi-journal-text", "Consumption records", record_count) }}
+  {{ stat_card("bi-lightning-charge-fill", "Total consumption", (total_kwh|kwh) ~ " kWh") }}
+  {{ stat_card("bi-currency-rupee", "Estimated cost", total_cost|inr) }}
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Building ID</dt><dd class="col-sm-9">{{ building.id }}</dd>
+    <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ building.building_type }}</dd>
+    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ building.location or "—" }}</dd>
+    <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ building.description or "—" }}</dd>
+    <dt class="col-sm-3">Monthly threshold</dt>
+    <dd class="col-sm-9">{% if building.monthly_threshold_kwh is not none %}{{ building.monthly_threshold_kwh|kwh }} kWh{% else %}Not set{% endif %}</dd>
+    <dt class="col-sm-3">Last reading</dt>
+    <dd class="col-sm-9">{{ last_reading.strftime("%d %b %Y") if last_reading else "No readings yet" }}</dd>
+    <dt class="col-sm-3">Added on</dt><dd class="col-sm-9">{{ building.created_at.strftime("%d %b %Y") }}</dd>
+  </dl>
+</div></div>
+
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h6">Recent readings</h2>
+  {% if recent %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Date</th><th class="text-end">kWh</th><th class="text-end">Rate</th><th class="text-end">Est. cost</th></tr></thead>
+      <tbody>
+      {% for r in recent %}
+        <tr>
+          <td>{{ r.reading_date.strftime("%d %b %Y") }}</td>
+          <td class="text-end">{{ r.consumption_kwh|kwh }}</td>
+          <td class="text-end">{{ r.electricity_rate|inr }}</td>
+          <td class="text-end">{{ r.estimated_cost|inr }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted mb-0">No readings recorded for this building yet.</p>
+  {% endif %}
+</div></div>
+{% endblock %}

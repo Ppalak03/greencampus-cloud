@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block title %}Buildings · GreenCampus Cloud{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Campus buildings</h1>
+  {% if current_user.is_admin %}
+    <a class="btn btn-gc" href="{{ url_for('buildings.create') }}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add building</a>
+  {% endif %}
+</div>
+
+{% if rows %}
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Name</th><th>Type</th><th>Location</th><th>Status</th>
+        <th class="text-end">Records</th><th class="text-end">Total kWh</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for building, record_count, total_kwh in rows %}
+      <tr>
+        <td><a href="{{ url_for('buildings.detail', building_id=building.id) }}">{{ building.name }}</a></td>
+        <td>{{ building.building_type }}</td>
+        <td>{{ building.location or "—" }}</td>
+        <td>
+          <span class="badge {{ 'text-bg-success' if building.status == 'active' else 'text-bg-secondary' }}">
+            {{ building.status|capitalize }}</span>
+        </td>
+        <td class="text-end">{{ record_count }}</td>
+        <td class="text-end">{{ total_kwh|kwh }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('buildings.detail', building_id=building.id) }}">View</a>
+          {% if current_user.is_admin %}
+            <a class="btn btn-sm btn-outline-success" href="{{ url_for('buildings.edit', building_id=building.id) }}">Edit</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% else %}
+  <div class="alert alert-info">No buildings have been added yet.</div>
+{% endif %}
+{% endblock %}
