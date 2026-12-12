@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}{{ title }} · GreenCampus Cloud{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ title }}</h1>
+<div class="card shadow-sm" style="max-width: 640px;"><div class="card-body p-4">
+  <p class="small text-muted">
+    One record = one building's total consumption for one day. Each building can have one record per date.
+  </p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.building_id) }}
+    {{ render_field(form.reading_date) }}
+    {{ render_field(form.consumption_kwh) }}
+    {{ render_field(form.electricity_rate) }}
+    <div class="alert alert-success py-2">
+      Estimated cost preview: <strong id="cost-preview">—</strong>
+      <div class="small text-muted">The saved value is calculated again by the server.</div>
+    </div>
+    {{ render_field(form.remarks) }}
+    <button type="submit" class="btn btn-gc">Save record</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('energy.history') }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/energy_form.js') }}"></script>
+{% endblock %}

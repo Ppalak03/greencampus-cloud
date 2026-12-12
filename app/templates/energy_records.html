@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block title %}Energy records · GreenCampus Cloud{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Consumption history</h1>
+  {% if current_user.is_admin %}
+    <a class="btn btn-gc" href="{{ url_for('energy.create') }}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add record</a>
+  {% endif %}
+</div>
+
+<form method="get" class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-3">
+        <label class="form-label small" for="f-building">Building</label>
+        <select id="f-building" name="building_id" class="form-select">
+          <option value="">All buildings</option>
+          {% for b in buildings %}
+            <option value="{{ b.id }}" {% if url_args.get('building_id') == b.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small" for="f-from">From</label>
+        <input id="f-from" type="date" name="date_from" class="form-control" value="{{ url_args.get('date_from', '') }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small" for="f-to">To</label>
+        <input id="f-to" type="date" name="date_to" class="form-control" value="{{ url_args.get('date_to', '') }}">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small" for="f-q">Search remarks or building</label>
+        <input id="f-q" type="text" name="q" maxlength="100" class="form-control" value="{{ url_args.get('q', '') }}">
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-gc flex-fill">Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('energy.history') }}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<p class="small text-muted">
+  {{ count }} record(s) · {{ total_kwh|kwh }} kWh · estimated cost {{ total_cost|inr }}
+</p>
+
+{% if pagination.items %}
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Date</th><th>Building</th><th class="text-end">kWh</th>
+        <th class="text-end">Rate</th><th class="text-end">Est. cost</th><th>Remarks</th>
+        {% if current_user.is_admin %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in pagination.items %}
+      <tr>
+        <td>{{ r.reading_date.strftime("%d %b %Y") }}</td>
+        <td>{{ r.building.name }}</td>
+        <td class="text-end">{{ r.consumption_kwh|kwh }}</td>
+        <td class="text-end">{{ r.electricity_rate|inr }}</td>
+        <td class="text-end">{{ r.estimated_cost|inr }}</td>
+        <td>{{ r.remarks or "" }}</td>
+        {% if current_user.is_admin %}
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-success" href="{{ url_for('energy.edit', record_id=r.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('energy.delete', record_id=r.id) }}" class="d-inline"
+                onsubmit="return confirm('Delete this reading?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% if pagination.pages > 1 %}
+<nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Pages">
+  <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  <div class="btn-group">
+    {% if pagination.has_prev %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('energy.history', page=pagination.prev_num, **url_args) }}">Previous</a>
+    {% endif %}
+    {% if pagination.has_next %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('energy.history', page=pagination.next_num, **url_args) }}">Next</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% else %}
+  <div class="alert alert-info">No records match.</div>
+{% endif %}
+{% endblock %}

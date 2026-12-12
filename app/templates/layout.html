@@ -13,6 +13,14 @@
           <a class="nav-link {% if request.blueprint == 'buildings' %}active{% endif %}"
        href="{{ url_for('buildings.list_buildings') }}">
       <i class="bi bi-buildings" aria-hidden="true"></i> Buildings</a>
+          <a class="nav-link {% if request.blueprint == 'energy' and request.endpoint != 'energy.create' %}active{% endif %}"
+       href="{{ url_for('energy.history') }}">
+      <i class="bi bi-table" aria-hidden="true"></i> Energy records</a>
+    {% if current_user.is_admin %}
+    <a class="nav-link {% if request.endpoint == 'energy.create' %}active{% endif %}"
+       href="{{ url_for('energy.create') }}">
+      <i class="bi bi-plus-circle" aria-hidden="true"></i> Add record</a>
+    {% endif %}
     <a class="nav-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}"
        href="{{ url_for('dashboard.profile') }}">
       <i class="bi bi-person-circle" aria-hidden="true"></i> Profile</a>
