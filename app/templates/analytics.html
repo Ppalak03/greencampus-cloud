@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import stat_card %}
+{% block title %}Analytics · GreenCampus Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="h4 mb-0">Analytics and reports</h1>
+  <a class="btn btn-outline-success" href="{{ url_for('analytics.export_csv', **url_args) }}">
+    <i class="bi bi-download" aria-hidden="true"></i> Download CSV</a>
+</div>
+<p class="text-muted small">
+  Figures are estimates based on manually entered readings. Days without a reading appear as gaps,
+  not as zero. Months at the edges of the selected range may be partial.
+</p>
+
+<form method="get" class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small" for="a-building">Building</label>
+        <select id="a-building" name="building_id" class="form-select">
+          <option value="">All buildings</option>
+          {% for b in buildings %}
+            <option value="{{ b.id }}" {% if building_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small" for="a-from">From</label>
+        <input id="a-from" type="date" name="date_from" class="form-control" value="{{ start.isoformat() }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small" for="a-to">To</label>
+        <input id="a-to" type="date" name="date_to" class="form-control" value="{{ end.isoformat() }}">
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-gc flex-fill">Apply</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('analytics.index') }}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  {{ stat_card("bi-lightning-charge-fill", "Total consumption", (summary.total_kwh|kwh) ~ " kWh") }}
+  {{ stat_card("bi-currency-rupee", "Estimated cost", summary.total_cost|inr) }}
+  {{ stat_card("bi-journal-text", "Consumption records", summary.record_count,
+               "on " ~ summary.reading_days ~ " day(s) with readings") }}
+  {{ stat_card("bi-speedometer", "Average per reading day", (summary.average_daily_kwh|kwh) ~ " kWh",
+               "total kWh ÷ days with readings") }}
+  {{ stat_card("bi-graph-up-arrow", "Peak day", summary.peak_day or "No data",
+               ((summary.peak_kwh|kwh) ~ " kWh") if summary.peak_day else "") }}
+  {{ stat_card("bi-buildings", "Highest-consuming building", summary.top_building or "No data",
+               ((summary.top_building_kwh|kwh) ~ " kWh") if summary.top_building else "") }}
+</div>
+
+{% if summary.record_count == 0 %}
+  <div class="alert alert-info">No consumption records in this period. Try a wider date range.</div>
+{% else %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h2 class="h6">Daily consumption trend</h2>
+  <div class="chart-box"><canvas id="dailyChart" role="img" aria-label="Line chart of total electricity consumption per day in kWh"></canvas></div>
+</div></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Building-wise comparison</h2>
+      <div class="chart-box"><canvas id="buildingChart" role="img" aria-label="Bar chart comparing total consumption of each building in kWh"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Share of consumption by building</h2>
+      <div class="chart-box"><canvas id="shareChart" role="img" aria-label="Doughnut chart showing each building's share of total consumption"></canvas></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <h2 class="h6">Monthly consumption</h2>
+  <div class="chart-box"><canvas id="monthlyChart" role="img" aria-label="Bar chart of total electricity consumption per month in kWh"></canvas></div>
+</div></div>
+
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h6">Building summary</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Building</th><th class="text-end">Records</th><th class="text-end">Total kWh</th>
+          <th class="text-end">Average per record</th><th class="text-end">Share</th>
+          <th class="text-end">Est. cost</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in breakdown %}
+        <tr>
+          <td><a href="{{ url_for('buildings.detail', building_id=r.id) }}">{{ r.name }}</a></td>
+          <td class="text-end">{{ r.records }}</td>
+          <td class="text-end">{{ r.total_kwh|kwh }}</td>
+          <td class="text-end">{{ r.average_kwh|kwh }}</td>
+          <td class="text-end">{{ r.share_pct }}%</td>
+          <td class="text-end">{{ r.total_cost|inr }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<script id="analytics-data" type="application/json">{{ chart_data|tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if summary.record_count > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endif %}
+{% endblock %}
