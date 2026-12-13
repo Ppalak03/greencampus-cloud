@@ -24,6 +24,9 @@
         <a class="nav-link {% if request.blueprint == 'analytics' %}active{% endif %}"
        href="{{ url_for('analytics.index') }}">
       <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Analytics</a>
+          <a class="nav-link {% if request.blueprint == 'recommendations' %}active{% endif %}"
+       href="{{ url_for('recommendations.index') }}">
+      <i class="bi bi-lightbulb" aria-hidden="true"></i> Recommendations</a>
     <a class="nav-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}"
        href="{{ url_for('dashboard.profile') }}">
       <i class="bi bi-person-circle" aria-hidden="true"></i> Profile</a>

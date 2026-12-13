@@ -27,12 +27,13 @@ def create_app(config_class=Config):
     app.jinja_env.filters["kwh"] = format_kwh
 
     from app import models  # noqa: F401  (registers the tables)
-    from app.routes import analytics, auth, buildings, dashboard, energy
+    from app.routes import analytics, auth, buildings, dashboard, energy, recommendations
     app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(buildings.bp)
     app.register_blueprint(energy.bp)
     app.register_blueprint(analytics.bp)
+    app.register_blueprint(recommendations.bp)
     @app.route("/health")
     def health():
         return jsonify(status="ok", app="GreenCampus Cloud")

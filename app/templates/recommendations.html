@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% block title %}Recommendations · GreenCampus Cloud{% endblock %}
+{% block content %}
+<h1 class="h4 mb-2">Energy-saving recommendations</h1>
+
+<div class="alert alert-warning small">
+  <strong>Estimated, not verified.</strong> These recommendations come from simple rules applied to
+  manually entered readings. They point out where a closer look may be worthwhile. They do not prove
+  that energy is being wasted, and no energy savings are claimed. Confirming wastage needs an
+  on-site check or metered measurements.
+</div>
+
+<p class="small text-muted">
+  Last 30 days: {{ current_start.strftime("%d %b %Y") }} to {{ today.strftime("%d %b %Y") }}.
+  Compared with: {{ previous_start.strftime("%d %b %Y") }} to {{ previous_end.strftime("%d %b %Y") }}.
+  Only active buildings are checked.
+</p>
+
+{% if recs %}
+  {% for r in recs %}
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <h2 class="h6 mb-1">{{ r.title }}</h2>
+      <span class="badge {{ r.priority_class }}">{{ r.priority }} priority</span>
+    </div>
+    <div class="small mb-2">Building:
+      <a href="{{ url_for('buildings.detail', building_id=r.building_id) }}">{{ r.building_name }}</a></div>
+    <p class="mb-2">{{ r.description }}</p>
+    <dl class="row small mb-2">
+      <dt class="col-sm-3">Why it was flagged</dt><dd class="col-sm-9">{{ r.reason }}</dd>
+      <dt class="col-sm-3">Suggested action</dt><dd class="col-sm-9">{{ r.action }}</dd>
+    </dl>
+    <span class="badge text-bg-light border">{{ r.observation }}</span>
+  </div></div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-success">
+    No recommendations are triggered right now. Buildings with enough readings are within their
+    thresholds and show no large increase.
+  </div>
+{% endif %}
+
+{% if notes %}
+<h2 class="h6 mt-4">Data notes</h2>
+<ul class="list-group mb-4">
+  {% for n in notes %}
+  <li class="list-group-item small">
+    <strong>{{ n.building_name }}</strong>: {{ n.title }}. {{ n.description }}
+    <span class="text-muted">{{ n.action }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<details class="mb-4">
+  <summary class="small">How these rules work</summary>
+  <ul class="small mt-2">
+    <li><strong>Threshold:</strong> the average daily consumption of the last {{ settings.window_days }} days
+      × {{ settings.window_days }} is above the building's monthly threshold. High priority if it is
+      {{ settings.threshold_high_pct }}% or more over.</li>
+    <li><strong>Increase:</strong> average daily consumption rose by {{ settings.increase_medium_pct }}% or more
+      compared with the previous {{ settings.window_days }} days ({{ settings.increase_high_pct }}% or more is High).</li>
+    <li><strong>Consistently high:</strong> {{ settings.consistent_pct }}% or more of reading days were above the
+      daily allowance (monthly threshold ÷ {{ settings.window_days }}).</li>
+    <li><strong>Efficient usage:</strong> estimated consumption is {{ settings.efficient_pct }}% or less of the threshold.</li>
+    <li>A building needs at least {{ settings.min_readings }} readings in the last {{ settings.window_days }} days
+      before these rules are applied.</li>
+  </ul>
+</details>
+{% endblock %}

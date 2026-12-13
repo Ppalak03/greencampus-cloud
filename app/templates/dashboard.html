@@ -19,6 +19,28 @@
                ((summary.top_building_kwh|kwh) ~ " kWh total") if summary.top_building else "") }}
 </div>
 
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 mb-0">Energy-saving recommendations</h2>
+    <a class="small" href="{{ url_for('recommendations.index') }}">View all</a>
+  </div>
+  {% if recommendations %}
+  <ul class="list-unstyled mb-0">
+    {% for r in recommendations %}
+    <li class="mb-2">
+      <span class="badge {{ r.priority_class }}">{{ r.priority }}</span>
+      <strong>{{ r.building_name }}</strong>: {{ r.title }}
+      <div class="small text-muted">{{ r.reason }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small text-muted mb-0 mt-2">
+    Estimated observations from entered readings, not verified energy wastage.</p>
+  {% else %}
+  <p class="text-muted mb-0">No recommendations are triggered right now.</p>
+  {% endif %}
+</div></div>
+
 {% if summary.record_count == 0 %}
   <div class="alert alert-info">No consumption records yet. Charts and statistics will appear once readings are added.</div>
 {% else %}
