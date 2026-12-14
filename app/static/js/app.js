@@ -1,3 +1,15 @@
+// Confirmation before submitting a form that has data-confirm="message"
+(function () {
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    var message = form && form.getAttribute ? form.getAttribute("data-confirm") : null;
+    if (message && !window.confirm(message)) {
+      event.preventDefault();
+    }
+  });
+})();
+
+// Sidebar toggle on small screens
 (function () {
   var sidebar = document.getElementById("gc-sidebar");
   var backdrop = document.getElementById("gc-backdrop");

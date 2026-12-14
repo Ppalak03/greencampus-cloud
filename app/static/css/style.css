@@ -51,3 +51,5 @@ body { background: var(--gc-bg); }
 }
 .gc-stat-value { font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
 .chart-box { position: relative; height: 280px; }
+.form-card { max-width: 640px; }
+.profile-card { max-width: 520px; }

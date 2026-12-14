@@ -68,7 +68,7 @@
         <td class="text-end text-nowrap">
           <a class="btn btn-sm btn-outline-success" href="{{ url_for('energy.edit', record_id=r.id) }}">Edit</a>
           <form method="post" action="{{ url_for('energy.delete', record_id=r.id) }}" class="d-inline"
-                onsubmit="return confirm('Delete this reading?');">
+                data-confirm="Delete this reading?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
           </form>

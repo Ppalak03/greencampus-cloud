@@ -15,7 +15,7 @@
     <a class="btn btn-outline-success" href="{{ url_for('buildings.edit', building_id=building.id) }}">Edit</a>
     {% if record_count == 0 %}
     <form method="post" action="{{ url_for('buildings.delete', building_id=building.id) }}"
-          onsubmit="return confirm('Delete this building permanently?');">
+                data-confirm="Delete this building permanently?">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="btn btn-outline-danger">Delete</button>
     </form>

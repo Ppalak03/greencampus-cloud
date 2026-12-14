@@ -2,7 +2,16 @@ import pytest
 
 from app import create_app
 from app.extensions import db
+from app.services import login_guard
 from config import TestConfig
+
+
+@pytest.fixture(autouse=True)
+def reset_login_guard():
+    """Failed-login counters live in memory, so clear them around every test."""
+    login_guard.clear_all()
+    yield
+    login_guard.clear_all()
 
 
 @pytest.fixture
