@@ -129,8 +129,6 @@ GreenCampus Cloud contributes to SDG 9 by applying digital technology to improve
 
 The following screenshots demonstrate the major features and interfaces of GreenCampus Cloud.
 
-> Add the corresponding screenshot files inside the `docs/screenshots/` directory.
-
 ### Dashboard and Analytics
 
 | Dashboard | Analytics |
